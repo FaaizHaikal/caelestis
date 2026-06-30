@@ -10,12 +10,24 @@ Scope {
     id: root
 
     readonly property list<var> warnLevels: [...GlobalConfig.general.battery.warnLevels.values].sort((a, b) => a.level - b.level)
+    readonly property list<var> chargeWarnLevels: [...GlobalConfig.general.battery.chargeWarnLevels.values].sort((a, b) => b.level - a.level)
     property real lastPercentage: 100
 
     function handleBatteryWarnings(): void {
         const p = UPower.displayDevice.percentage * 100;
 
         if (!UPower.onBattery) {
+            if (root.lastPercentage < 0 || p < root.lastPercentage) {
+                root.lastPercentage = p;
+                return;
+            }
+
+            for (const level of root.chargeWarnLevels) {
+                if (p >= level.level && root.lastPercentage < level.level) {
+                    Toaster.toast(Tr.trMarked(level.title ?? Tr.tr("Battery warning")), Tr.trMarked(level.message ?? Tr.tr("Battery nearly full")), level.icon ?? "battery_charging_full", level.critical ? Toast.Error : Toast.Warning);
+                    break;
+                }
+            }
             root.lastPercentage = p;
             return;
         }
@@ -49,7 +61,7 @@ Scope {
             } else {
                 if (GlobalConfig.utilities.toasts.chargingChanged)
                     Toaster.toast(Tr.tr("Charger plugged in"), Tr.tr("Battery is charging"), "power");
-                root.lastPercentage = 100;
+                root.lastPercentage = UPower.displayDevice.percentage * 100;
             }
         }
 
