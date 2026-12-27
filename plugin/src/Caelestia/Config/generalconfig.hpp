@@ -97,7 +97,7 @@ class GeneralBattery : public settings::ObjectNode {
             }),
         }))
     CONFIG_LIST(GeneralBatteryWarnList, chargeWarnLevels,
-        {
+        DEFAULT_ARG({
             vmap({
                 { u"level"_s, 80 },
                 { u"title"_s, u"Battery nearly full"_s },
@@ -117,7 +117,7 @@ class GeneralBattery : public settings::ObjectNode {
                 { u"icon"_s, u"battery_charging_full"_s },
                 { u"critical"_s, true },
             }),
-        })
+        }))
     CONFIG_PROPERTY(int, criticalLevel, 3)
 };
 
